@@ -14,14 +14,17 @@
     <div class="top-inner">
       <a class="brand" href="#top"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>너목보</a>
       <span class="top-description">캐릭터 음성 연출</span>
-      <span class="mode"><i aria-hidden="true"></i>예시 음성 모드</span>
+      <div class="mode-switch" role="group" aria-label="제작 모드">
+        <button class="button secondary" id="mode-live" type="button" aria-pressed="false">직접 제작</button>
+        <button class="button secondary" id="mode-demo" type="button" aria-pressed="true">예시 체험</button>
+      </div>
     </div>
   </header>
   <main id="top" class="shell">
     <div class="intro">
       <div>
         <h1>한 줄 음성 작업실</h1>
-        <p>같은 목소리로 읽은 두 테이크를 듣고, 쉼의 길이를 다듬어 보세요.</p>
+        <p id="intro-text">같은 목소리로 읽은 두 테이크를 듣고, 쉼의 길이를 다듬어 보세요.</p>
       </div>
       <nav aria-label="작업 이동">
         <a href="#takes">후보 듣기</a><span aria-hidden="true">/</span>
@@ -29,16 +32,17 @@
         <a href="#export">WAV 저장</a>
       </nav>
     </div>
+    <p id="setup-status" class="setup-status" role="status" hidden></p>
     <div class="workspace">
       <aside aria-label="캐릭터와 장면">
-        <section class="panel profile">
+        <section class="panel profile" id="demo-profile">
           <p class="section-label">캐릭터</p>
           <div class="identity"><span class="avatar" aria-hidden="true">하</span><div><h2>하루</h2><p>기본 음색 1</p></div></div>
           <p class="field-label">대표 대사</p>
           <p class="profile-line">됐거든, 나 혼자 할 수 있어.</p>
           <button class="button secondary profile-play" type="button" id="profile-play" data-clip="profile" disabled>▶ 대표 대사 듣기</button>
         </section>
-        <section class="panel scene">
+        <section class="panel scene" id="demo-scene">
           <p class="section-label">이번 장면</p>
           <h2>돌아온 친구</h2>
           <p class="scene-text">기다리던 친구가 돌아온다. 반갑지만 들키고 싶지 않다.</p>
@@ -47,22 +51,49 @@
             <p>“진짜 왔네…<br>안 올 줄 알았는데.”</p>
           </div>
         </section>
+        <section class="panel profile" id="live-profile" hidden>
+          <h2>캐릭터 만들기</h2>
+          <form id="profile-form" class="form-stack">
+            <label for="character-name">캐릭터 이름</label>
+            <input id="character-name" required maxlength="30" placeholder="예: 하루">
+            <label for="signature">대표 대사</label>
+            <textarea id="signature" required maxlength="180" rows="2" placeholder="예: 됐거든, 나 혼자 할 수 있어."></textarea>
+            <button class="button primary" id="make-profile" type="submit" disabled>말투 초안 만들기</button>
+          </form>
+          <div id="profile-actions" class="profile-actions" hidden>
+            <button class="button secondary" type="button" id="draft-play"><span aria-hidden="true">▶</span> 초안 듣기</button>
+            <button class="button secondary" type="button" id="save-profile" disabled>캐릭터 저장</button>
+          </div>
+          <p id="profile-status" class="inline-status" role="status">초안을 먼저 듣고 저장하세요.</p>
+        </section>
+        <section class="panel scene" id="live-scene" hidden>
+          <h2>이번 장면 연출</h2>
+          <form id="scene-form" class="form-stack">
+            <label for="line-input">이번 대사</label>
+            <textarea id="line-input" required maxlength="180" rows="2" placeholder="예: 진짜 왔네… 안 올 줄 알았는데."></textarea>
+            <small>쉼을 편집하려면 말할 구절 사이에 ‘…’나 쉼표를 넣으세요.</small>
+            <label for="scene-input">장면 설명</label>
+            <textarea id="scene-input" required maxlength="500" rows="3" placeholder="예: 기다리던 친구가 돌아왔다. 반갑지만 티 내고 싶지 않다."></textarea>
+            <button class="button primary" id="generate-takes" type="submit" disabled>후보 두 개 만들기</button>
+          </form>
+          <p id="scene-status" class="inline-status" role="status">캐릭터를 저장하면 이번 대사를 생성할 수 있습니다.</p>
+        </section>
       </aside>
       <div class="desk">
         <section class="panel editor" id="takes" aria-labelledby="takes-title">
           <header class="section-heading">
-            <div><h2 id="takes-title">후보 듣기</h2><p>두 테이크를 들어보고 편집할 기준을 선택하세요.</p></div>
+            <div><h2 id="takes-title">후보 듣기</h2><p id="take-description">두 테이크를 들어보고 편집할 기준을 선택하세요.</p></div>
           </header>
           <div id="take-list" class="take-list" role="group" aria-label="예시 후보"></div>
           <p id="load-status" class="inline-status" role="status">예시 음성을 불러오는 중입니다.</p>
         </section>
         <section class="panel editor" id="edit" aria-labelledby="edit-title">
           <header class="section-heading">
-            <div><h2 id="edit-title">쉼 수정</h2><p>‘진짜 왔네’ 뒤의 쉼을 조절합니다.</p></div>
+            <div><h2 id="edit-title">쉼 수정</h2><p id="edit-description">선택한 테이크의 구절 사이 쉼을 조절합니다.</p></div>
             <span id="base-label" class="tag">기준 선택 대기</span>
           </header>
           <div class="edit-body">
-            <div class="segment" aria-label="수정 구간"><span>진짜 왔네</span><strong id="gap-label">쉼</strong><span>안 올 줄 알았는데</span></div>
+            <div class="segment" aria-label="수정 구간" id="segments"><span id="phrase-before"></span><strong id="gap-label">쉼</strong><span id="phrase-after"></span></div>
             <form id="pause-form">
               <div class="adjust">
                 <label for="pause-length">쉼 길이 <output id="pause-value" for="pause-length">—</output></label>
@@ -96,7 +127,7 @@
         </section>
       </div>
     </div>
-    <footer>예시 후보는 미리 합성했습니다. 쉼 편집과 WAV 저장은 브라우저에서 처리됩니다.</footer>
+    <footer>쉼 편집과 WAV 저장은 브라우저에서 처리됩니다. 예시 음성은 <a href="https://huggingface.co/facebook/mms-tts-kor">Meta AI MMS 한국어 TTS</a>로 합성했습니다. <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a></footer>
   </main>
   <template id="take-template">
     <article class="take">
