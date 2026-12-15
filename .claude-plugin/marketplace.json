@@ -1,0 +1,16 @@
+{
+  "name": "aiaiiai",
+  "metadata": {
+    "version": "0.1.0",
+    "description": "개인 작업 방식 플러그인 모음"
+  },
+  "owner": {
+    "name": "THISISMYCOSMOS"
+  },
+  "plugins": [
+    {
+      "name": "project-guard",
+      "source": "./plugins/project-guard"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "name": "project-guard",
+  "version": "0.1.0",
+  "description": "2026 회고에서 확인한 약점을 기억 대신 장치로 막는다: 세션마다 프로젝트 상태·사람 확인 빈칸·데모 장면 카드를 보여 주고, 리뷰할 수 없는 크기의 커밋을 막고, 대본·명세·공유 계약을 결정적으로 점검한다. project 스킬과 함께 쓴다.",
+  "author": {
+    "name": "THISISMYCOSMOS"
+  },
+  "repository": "https://github.com/THISISMYCOSMOS/aiaiiai.git",
+  "keywords": ["project", "hackathon", "retrospective", "demo", "hooks"]
+}
